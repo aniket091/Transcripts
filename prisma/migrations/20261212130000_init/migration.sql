@@ -2,6 +2,9 @@
 CREATE SCHEMA IF NOT EXISTS "public";
 
 -- CreateEnum
+CREATE TYPE "TicketEventType" AS ENUM ('claimed', 'released', 'closed', 'reopened', 'added', 'removed', 'renamed', 'moved', 'priority', 'deleted');
+
+-- CreateEnum
 CREATE TYPE "TicketPriority" AS ENUM ('low', 'medium', 'high', 'none');
 
 -- CreateTable
@@ -54,6 +57,18 @@ CREATE TABLE "GuildTicket" (
     "addedMembers" TEXT[] DEFAULT ARRAY[]::TEXT[],
 
     CONSTRAINT "GuildTicket_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "TicketEvent" (
+    "id" SERIAL NOT NULL,
+    "ticketId" TEXT NOT NULL,
+    "type" "TicketEventType" NOT NULL,
+    "userId" VARCHAR(32),
+    "detail" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "TicketEvent_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -123,16 +138,25 @@ CREATE INDEX "GuildTicket_guildId_createdAt_idx" ON "GuildTicket"("guildId", "cr
 CREATE INDEX "GuildTicket_bot_idx" ON "GuildTicket"("bot");
 
 -- CreateIndex
+CREATE INDEX "TicketEvent_ticketId_createdAt_idx" ON "TicketEvent"("ticketId", "createdAt");
+
+-- CreateIndex
 CREATE INDEX "ArchivedMessage_ticketId_createdAt_idx" ON "ArchivedMessage"("ticketId", "createdAt");
 
 -- CreateIndex
 CREATE INDEX "ArchivedMessage_ticketId_updatedAt_idx" ON "ArchivedMessage"("ticketId", "updatedAt");
+
+-- CreateIndex
+CREATE INDEX "ArchivedMember_memberId_idx" ON "ArchivedMember"("memberId");
 
 -- AddForeignKey
 ALTER TABLE "CatQuestion" ADD CONSTRAINT "CatQuestion_categoryId_fkey" FOREIGN KEY ("categoryId") REFERENCES "GuildTicketCat"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "GuildTicket" ADD CONSTRAINT "GuildTicket_categoryId_fkey" FOREIGN KEY ("categoryId") REFERENCES "GuildTicketCat"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "TicketEvent" ADD CONSTRAINT "TicketEvent_ticketId_fkey" FOREIGN KEY ("ticketId") REFERENCES "GuildTicket"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "ArchivedMessage" ADD CONSTRAINT "ArchivedMessage_ticketId_authorId_fkey" FOREIGN KEY ("ticketId", "authorId") REFERENCES "ArchivedMember"("ticketId", "memberId") ON DELETE CASCADE ON UPDATE CASCADE;
