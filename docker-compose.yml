@@ -1,0 +1,40 @@
+services:
+  ticket-transcripts:
+    build:
+      context: .
+    image: ticket-transcripts:latest
+    restart: unless-stopped
+    init: true
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://transcripts:${POSTGRES_PASSWORD}@db:5432/transcripts
+      STORAGE_DIR: /app/store
+    ports:
+      - "3000:3000"
+    volumes:
+      - transcripts-store:/app/store
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: transcripts
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: transcripts
+    volumes:
+      - transcripts-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U transcripts"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  transcripts-store:
+  transcripts-db:

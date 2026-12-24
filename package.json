@@ -1,0 +1,49 @@
+{
+  "name": "ticket-transcripts",
+  "version": "1.0.0",
+  "description": "A self-hosted site that shows the tickets of your Discord bots the way Discord does.",
+  "author": "Aniket",
+  "license": "MIT",
+  "private": true,
+  "keywords": [
+    "discord",
+    "discord-bot",
+    "tickets",
+    "transcripts",
+    "self-hosted",
+    "nextjs"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "prisma generate && next build",
+    "start": "next start --port 3000",
+    "typecheck": "prisma generate && tsc --noEmit",
+    "test": "tsx --test \"tests/**/*.test.ts\"",
+    "verify": "pnpm typecheck && pnpm test && pnpm build",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.0",
+    "@prisma/client": "7.10.0",
+    "lottie-web": "5.13.0",
+    "lucide-react": "^1.61.0",
+    "next": "16.3.8",
+    "pg": "8.23.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "prisma": "7.10.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  },
+  "packageManager": "pnpm@11.14.0"
+}

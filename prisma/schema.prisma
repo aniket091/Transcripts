@@ -1,0 +1,159 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model GuildTicketCat {
+  id            Int           @id @default(autoincrement())
+  bot           String        @db.VarChar(32)
+  sourceId      Int
+  guildId       String        @db.VarChar(32)
+  name          String        @db.VarChar(100)
+  supportRoles  String[]      @default([])
+  updatedAt     DateTime      @default(now()) @updatedAt
+  formQuestions CatQuestion[]
+  tickets       GuildTicket[]
+
+  @@unique([bot, sourceId])
+  @@index([guildId])
+}
+
+model CatQuestion {
+  id         Int
+  categoryId Int
+  options    Json[]         @default([])
+  category   GuildTicketCat @relation(fields: [categoryId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@id([categoryId, id])
+}
+
+model GuildTicket {
+  id               String            @id
+  bot              String            @db.VarChar(32)
+  guildId          String            @db.VarChar(32)
+  categoryId       Int?
+  number           Int
+  name             String            @db.VarChar(100)
+  customName       String?           @db.VarChar(100)
+  staffThreadId    String?           @db.VarChar(32)
+  open             Boolean           @default(true)
+  deleted          Boolean           @default(false)
+  priority         TicketPriority    @default(none)
+  createdAt        DateTime          @default(now())
+  claimedAt        DateTime?
+  closedAt         DateTime?
+  createdById      String            @db.VarChar(32)
+  claimedById      String?           @db.VarChar(32)
+  closedById       String?           @db.VarChar(32)
+  firstResponseAt  DateTime?
+  lastResponseAt   DateTime?
+  ticketTopic      String?
+  closeReason      String?
+  formAnswers      Json[]            @default([])
+  updatedAt        DateTime          @default(now()) @updatedAt
+  addedMembers     String[]          @default([])
+  archivedMembers  ArchivedMember[]
+  archivedMessages ArchivedMessage[]
+  archivedRoles    ArchivedRole[]
+  events           TicketEvent[]
+  category         GuildTicketCat?   @relation(fields: [categoryId], references: [id], onUpdate: Cascade, onDelete: SetNull)
+
+  @@index([guildId, createdAt])
+  @@index([bot])
+}
+
+model TicketEvent {
+  id        Int             @id @default(autoincrement())
+  ticketId  String
+  type      TicketEventType
+  userId    String?         @db.VarChar(32)
+  detail    String?
+  createdAt DateTime
+  ticket    GuildTicket     @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
+}
+
+model ArchivedMessage {
+  id          String         @id
+  ticketId    String
+  authorId    String         @db.VarChar(32)
+  edited      Boolean        @default(false)
+  deleted     Boolean        @default(false)
+  pinned      Boolean        @default(false)
+  forward     Boolean        @default(false)
+  flags       Int            @default(0)
+  reference   String?
+  createdAt   DateTime       @default(now())
+  content     String[]       @default([])
+  attachments Json[]         @default([])
+  reactions   Json[]         @default([])
+  embeds      Json[]         @default([])
+  components  Json[]         @default([])
+  type        Int            @default(0)
+  stickers    Json[]         @default([])
+  poll        Json?
+  interaction Json?
+  threadId    String?        @db.VarChar(32)
+  isNote      Boolean        @default(false)
+  updatedAt   DateTime       @default(now()) @updatedAt
+  member      ArchivedMember @relation(fields: [ticketId, authorId], references: [ticketId, memberId], onDelete: Cascade)
+  ticket      GuildTicket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
+  @@index([ticketId, updatedAt])
+}
+
+model ArchivedMember {
+  memberId    String            @db.VarChar(32)
+  ticketId    String
+  username    String            @db.VarChar(100)
+  displayName String            @db.VarChar(100)
+  createdAt   DateTime          @default(now())
+  bot         Boolean           @default(false)
+  avatar      String?
+  roles       String[]          @default([])
+  hoistRoleId String?
+  ticket      GuildTicket       @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  hoistRole   ArchivedRole?     @relation(fields: [ticketId, hoistRoleId], references: [ticketId, roleId], onDelete: NoAction)
+  messages    ArchivedMessage[]
+
+  @@id([ticketId, memberId])
+  @@index([memberId])
+}
+
+model ArchivedRole {
+  roleId          String           @db.VarChar(32)
+  ticketId        String
+  name            String           @db.VarChar(100)
+  hexColor        String           @db.VarChar(7)
+  position        Int              @default(0)
+  ticket          GuildTicket      @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  archivedMembers ArchivedMember[]
+
+  @@id([ticketId, roleId])
+}
+
+enum TicketEventType {
+  claimed
+  released
+  closed
+  reopened
+  added
+  removed
+  renamed
+  moved
+  priority
+  deleted
+}
+
+enum TicketPriority {
+  low
+  medium
+  high
+  none
+}
