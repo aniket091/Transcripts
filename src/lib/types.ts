@@ -51,8 +51,7 @@ export type TicketEventType =
   | 'removed'
   | 'renamed'
   | 'moved'
-  | 'priority'
-  | 'deleted';
+  | 'priority';
 
 export interface TicketEventDTO {
   id: number;

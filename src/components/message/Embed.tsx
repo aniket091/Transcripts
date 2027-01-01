@@ -8,12 +8,21 @@ import { OnlineMedia } from './MediaMosaic';
 import { Time } from '@/components/ui/Time';
 import { Markdown } from './Markdown';
 import { EmojiText } from './Emoji';
+import type { ReactNode } from 'react';
 import { Picture } from './Picture';
 import { Play } from 'lucide-react';
 
 const safeLink = (url: unknown) => (typeof url === 'string' && /^https?:\/\//.test(url) ? url : undefined);
 
-export function Embed({ group, attachments }: { group: EmbedGroup; attachments: AttachmentDTO[] }) {
+export function Embed({
+  group,
+  attachments,
+  suffix,
+}: {
+  group: EmbedGroup;
+  attachments: AttachmentDTO[];
+  suffix?: ReactNode;
+}) {
   const { offline } = useTicket();
   const { embed } = group;
   const media = (value: EmbedMedia | undefined) => resolveMedia(value?.url, value?.proxy_url, attachments);
@@ -86,7 +95,7 @@ export function Embed({ group, attachments }: { group: EmbedGroup; attachments: 
         )}
         {embed.description && (
           <div className="embed-description">
-            <Markdown text={embed.description} />
+            <Markdown text={embed.description} suffix={suffix} />
           </div>
         )}
         {!!embed.fields?.length && (

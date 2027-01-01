@@ -3,10 +3,6 @@
 import { CircleDot, SquareCheck, type LucideIcon } from 'lucide-react';
 import { Markdown } from '@/components/message/Markdown';
 import type { FormAnswer, TicketDTO } from '@/lib/types';
-import { useTicket } from './TicketContext';
-
-const LONG_TEXT = 400;
-const LONG_LINES = 6;
 
 const PREFIXES: Record<string, string> = { RoleSelect: '<@&', MemberSelect: '<@', ChannelSelect: '<#' };
 const OPTION_ICONS: Record<string, LucideIcon> = { RadioGroup: CircleDot, CheckboxGroup: SquareCheck };
@@ -30,38 +26,18 @@ function Options({ answer }: { answer: FormAnswer }) {
   );
 }
 
-export function FormAnswers({ ticket, full = false }: { ticket: TicketDTO; full?: boolean }) {
+export function FormAnswers({ ticket }: { ticket: TicketDTO }) {
   return ticket.formAnswers.map((answer) => {
     const options =
       answer.questionStyle !== 'TextInput' && !PREFIXES[answer.questionStyle] && !!answer.selectedOptions?.length;
     const text = options ? '' : answerText(answer);
-    const long = !full && (text.length > LONG_TEXT || text.split('\n').length > LONG_LINES);
     return (
-      <div key={answer.id} className={long ? 'answer long' : 'answer'}>
+      <div key={answer.id} className="answer">
         <div className="answer-question">{answer.question}</div>
         <div className="answer-text">
           {options ? <Options answer={answer} /> : <Markdown text={text || '*no answer*'} />}
         </div>
-        {long && (
-          <label className="answer-toggle">
-            <input type="checkbox" className="visually-hidden" />
-            <span>Show more</span>
-            <span>Show less</span>
-          </label>
-        )}
       </div>
     );
   });
-}
-
-export function FormCard({ ticket }: { ticket: TicketDTO }) {
-  const { members } = useTicket();
-  if (!ticket.formAnswers.length) return null;
-  const opener = members.get(ticket.createdById)?.displayName;
-  return (
-    <section className="form-card" aria-label="Form answers">
-      <h2>{opener ? `${opener}'s answers` : 'Form answers'}</h2>
-      <FormAnswers ticket={ticket} />
-    </section>
-  );
 }

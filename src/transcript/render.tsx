@@ -5,7 +5,6 @@ import { mediaType, storedFile, storedPath } from '@/lib/files';
 import { TicketEvent } from '@/components/message/TicketEvent';
 import { TicketPanel } from '@/components/ticket/TicketPanel';
 import { isAudio, isImage } from '@/components/message/media';
-import { FormCard } from '@/components/ticket/FormCard';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Message } from '@/components/message/Message';
 import { startsGroup, timeline } from '@/lib/grouping';
@@ -49,7 +48,6 @@ interface Options {
   ticketId: string;
   guild: GuildDTO;
   staff: boolean;
-  answers: boolean;
   maxBytes: number;
 }
 
@@ -67,7 +65,7 @@ export async function renderTranscript(options: Options): Promise<TranscriptFile
   return { tooBig: true };
 }
 
-async function loadTicket({ ticketId, staff, answers }: Options) {
+async function loadTicket({ ticketId, staff }: Options) {
   const row = await db().guildTicket.findUnique({
     where: { id: ticketId },
     include: { category: { select: { id: true, bot: true, name: true } } },
@@ -75,7 +73,7 @@ async function loadTicket({ ticketId, staff, answers }: Options) {
   if (!row) return null;
   const { category, ...ticketRow } = row;
   const [ticket, rows, everyone] = await Promise.all([
-    fullTicketDTO(ticketRow, answers),
+    fullTicketDTO(ticketRow, false),
     db().archivedMessage.findMany({
       where: { ticketId, isNote: false, ...(staff ? {} : { deleted: false }) },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
@@ -152,8 +150,8 @@ async function renderFile(
               <h1>Welcome to #{name}!</h1>
               <p>This is the start of the ticket.</p>
             </div>
-            <FormCard ticket={ticket} />
-            {timeline(messages, ticket.events).map(({ message, event, card, createdAt }, i, items) => {
+            {timeline(messages, ticket.events, false, (id) => !!context.members.get(id)?.bot).map((item, i, items) => {
+              const { message, event, card, createdAt } = item;
               const previous = items[i - 1];
               const day = createdAt.slice(0, 10);
               const newDay = !previous || previous.createdAt.slice(0, 10) !== day;
@@ -169,14 +167,21 @@ async function renderFile(
                     </div>
                   )}
                   {event && (
-                    <TicketEvent event={event} ticket={ticket}>
+                    <TicketEvent
+                      event={event}
+                      ticket={ticket}
+                      first={startsGroup(item, previous, newDay)}
+                      authorId={item.authorId}
+                    >
                       {card && <Message message={card} replyTo={undefined} first />}
                     </TicketEvent>
                   )}
                   {message && (
                     <Message
                       message={message}
-                      first={startsGroup(message, previous?.message, newDay)}
+                      first={startsGroup(item, previous, newDay)}
+                      action={item.action}
+                      noticeBy={item.authorId}
                       replyTo={message.reference ? (byId.get(message.reference) ?? null) : undefined}
                     />
                   )}

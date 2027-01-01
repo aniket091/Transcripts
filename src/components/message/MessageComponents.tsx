@@ -46,7 +46,14 @@ interface ApiComponent {
   media?: UnfurledMedia;
   description?: string | null;
   spoiler?: boolean;
-  items?: { media?: UnfurledMedia; description?: string | null; spoiler?: boolean }[];
+  items?: {
+    media?: UnfurledMedia;
+    description?: string | null;
+    spoiler?: boolean;
+    label?: string;
+    expanded?: boolean;
+    components?: ApiComponent[];
+  }[];
   file?: UnfurledMedia;
   name?: string;
   size?: number;
@@ -112,9 +119,10 @@ function renderComponent(
   attachments: AttachmentDTO[],
   ticket: TicketContextValue,
   key: number | string,
+  suffix?: ReactNode,
 ): ReactNode {
   const children = (list: ApiComponent[] | undefined) =>
-    list?.map((child, i) => renderComponent(child, attachments, ticket, i));
+    list?.map((child, i) => renderComponent(child, attachments, ticket, i, suffix));
   switch (component.type) {
     case 1:
       return (
@@ -167,7 +175,7 @@ function renderComponent(
         </div>
       );
     case 10:
-      return component.content ? <Markdown key={key} text={component.content} /> : null;
+      return component.content ? <Markdown key={key} text={component.content} suffix={suffix} /> : null;
     case 11: {
       const url = resolveMedia(
         component.media?.url,
@@ -249,6 +257,20 @@ function renderComponent(
         <div key={key}>{box}</div>
       );
     }
+    case 24:
+      return (
+        <div key={key} className="folds">
+          {component.items?.map((item, i) => (
+            <details key={i} open={item.expanded}>
+              <summary>
+                {item.label}
+                {item.description && <span className="fold-description">{item.description}</span>}
+              </summary>
+              {children(item.components)}
+            </details>
+          ))}
+        </div>
+      );
     default:
       return null;
   }
@@ -257,9 +279,12 @@ function renderComponent(
 export function MessageComponents({
   components,
   attachments,
+  suffix,
 }: {
   components: unknown[];
   attachments: AttachmentDTO[];
+  /** Goes after each text */
+  suffix?: ReactNode;
 }) {
   const ticket = useTicket();
   const list = components.filter(
@@ -267,6 +292,8 @@ export function MessageComponents({
   );
   if (!list.length) return null;
   return (
-    <div className="components">{list.map((component, i) => renderComponent(component, attachments, ticket, i))}</div>
+    <div className="components">
+      {list.map((component, i) => renderComponent(component, attachments, ticket, i, suffix))}
+    </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { BellOff, IdCard, Link, Pin, Vote } from 'lucide-react';
 import { useTicket } from '@/components/ticket/TicketContext';
-import { PINNED_MESSAGE, POLL_RESULT } from '@/lib/grouping';
+import { isNotice, PINNED_MESSAGE } from '@/lib/grouping';
 import type { MessageDTO, ReactionDTO } from '@/lib/types';
 import { CustomEmoji, EmojiText, Twemoji } from './Emoji';
 import { MessageComponents } from './MessageComponents';
@@ -30,18 +30,84 @@ interface MessageProps {
   first: boolean;
   replyTo: ReplyTarget | undefined;
   state?: string;
+  /** About something that happened to the ticket, so it says when even without a header */
+  action?: boolean;
+  /** The bot a pin or an ended poll is shown as a message of */
+  noticeBy?: string;
 }
 
 export function Message(props: MessageProps) {
-  const { message, state = '' } = props;
-  if (message.type === PINNED_MESSAGE || message.type === POLL_RESULT)
-    return <SystemMessage message={message} state={state} />;
+  if (isNotice(props.message)) return <SystemMessage {...props} />;
   return <UserMessage {...props} />;
 }
 
-function UserMessage({ message, first, replyTo, state }: MessageProps) {
-  const { members, openUser, offline } = useTicket();
-  const author = members.get(message.authorId);
+export function AuthorHeader({ id, date, children }: { id: string; date: string; children?: React.ReactNode }) {
+  const { members, openUser } = useTicket();
+  const author = members.get(id);
+  return (
+    <>
+      <button
+        type="button"
+        className="avatar"
+        onClick={(event) => openUser(id, event.currentTarget)}
+        aria-label={`${authorName(author, id)}'s profile`}
+      >
+        <Avatar src={author?.avatar ?? null} alt="" size={40} />
+      </button>
+      <div className="message-header">
+        <Name id={id} className="author">
+          {authorName(author, id)}
+        </Name>
+        {author?.bot && <span className="bot-tag">Bot</span>}
+        <Time className="timestamp" date={date} style="calendar" />
+        {children}
+      </div>
+    </>
+  );
+}
+
+/** One line in a card, like the bot's own short messages. It says when, unless the header above it does */
+export function Notice({
+  date,
+  accent,
+  tile,
+  by,
+  id,
+  deleted,
+  state = '',
+  below,
+  children,
+}: {
+  date: string;
+  accent: string;
+  tile: React.ReactNode;
+  /** The bot in the header, without one it belongs to the message above */
+  by?: string;
+  id?: string;
+  deleted?: boolean;
+  state?: string;
+  below?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const classes = ['message event-notice', by ? 'first' : '', deleted ? 'deleted' : '', state].filter(Boolean).join(' ');
+  return (
+    <div className={classes} id={id}>
+      {by && <AuthorHeader id={by} date={date} />}
+      <div className="container">
+        <span className="container-accent" style={{ background: accent }} />
+        <span className="event-tile">{tile}</span>
+        <div>
+          {children} {!by && <Time className="timestamp" date={date} style="calendar" />}
+          {deleted && <span className="deleted-tag"> (deleted)</span>}
+          {below}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function UserMessage({ message, first, replyTo, state, action }: MessageProps) {
+  const { members, offline } = useTicket();
   const shown = shownElsewhere(message);
   const files = shown.size
     ? message.attachments.filter((attachment) => !shown.has(attachment.id))
@@ -68,6 +134,13 @@ function UserMessage({ message, first, replyTo, state }: MessageProps) {
     </span>
   );
 
+  const time = action && !header && (
+    <>
+      {' '}
+      <Time className="timestamp" date={message.createdAt} style="calendar" />
+    </>
+  );
+
   return (
     <article className={classes} id={`m-${message.id}`} tabIndex={offline ? undefined : -1}>
       {message.reference && <Reply id={message.reference} message={replyTo} />}
@@ -83,34 +156,19 @@ function UserMessage({ message, first, replyTo, state }: MessageProps) {
         </div>
       )}
       {header ? (
-        <>
-          <button
-            type="button"
-            className="avatar"
-            onClick={(event) => openUser(message.authorId, event.currentTarget)}
-            aria-label={`${authorName(author, message.authorId)}'s profile`}
-          >
-            <Avatar src={author?.avatar ?? null} alt="" size={40} />
-          </button>
-          <div className="message-header">
-            <Name id={message.authorId} className="author">
-              {authorName(author, message.authorId)}
-            </Name>
-            {author?.bot && <span className="bot-tag">Bot</span>}
-            <Time className="timestamp" date={message.createdAt} style="calendar" />
-            {!!(message.flags & SILENT) && (
-              <span className="flag-icon" title="Sent silently (no notification)">
-                <BellOff size={16} />
-              </span>
-            )}
-            {message.pinned && (
-              <span className="flag-icon" title="Pinned">
-                <Pin size={16} />
-              </span>
-            )}
-            {message.deleted && <span className="deleted-tag">(deleted)</span>}
-          </div>
-        </>
+        <AuthorHeader id={message.authorId} date={message.createdAt}>
+          {!!(message.flags & SILENT) && (
+            <span className="flag-icon" title="Sent silently (no notification)">
+              <BellOff size={16} />
+            </span>
+          )}
+          {message.pinned && (
+            <span className="flag-icon" title="Pinned">
+              <Pin size={16} />
+            </span>
+          )}
+          {message.deleted && <span className="deleted-tag">(deleted)</span>}
+        </AuthorHeader>
       ) : (
         <Time className="side-time" date={message.createdAt} style="t" />
       )}
@@ -133,9 +191,9 @@ function UserMessage({ message, first, replyTo, state }: MessageProps) {
         <Stickers stickers={message.stickers} />
         {message.poll && <Poll poll={message.poll} />}
         {embeds.map((group, i) => (
-          <Embed key={i} group={group} attachments={message.attachments} />
+          <Embed key={i} group={group} attachments={message.attachments} suffix={time} />
         ))}
-        <MessageComponents components={message.components} attachments={message.attachments} />
+        <MessageComponents components={message.components} attachments={message.attachments} suffix={time} />
         {!message.content && edited && <div>{edited}</div>}
         {!!message.reactions.length && (
           <div className="reactions">
@@ -207,14 +265,14 @@ function Reaction({ reaction }: { reaction: ReactionDTO }) {
   );
 }
 
-function SystemMessage({ message, state }: { message: MessageDTO; state: string }) {
+function SystemMessage({ message, first, noticeBy, state }: MessageProps) {
   const { members } = useTicket();
   const author = (
-    <Name id={message.authorId} className="system-author">
-      {authorName(members.get(message.authorId), message.authorId)}
+    <Name id={message.authorId} className="mention">
+      @{authorName(members.get(message.authorId), message.authorId)}
     </Name>
   );
-  let icon = <Pin size={18} />;
+  let icon = <Pin size={14} />;
   let text: React.ReactNode;
   if (message.type === PINNED_MESSAGE) {
     text = (
@@ -224,7 +282,7 @@ function SystemMessage({ message, state }: { message: MessageDTO; state: string 
       </>
     );
   } else {
-    icon = <Vote size={18} />;
+    icon = <Vote size={14} />;
     const fields = new Map(
       ((message.embeds[0] as { fields?: { name?: string; value?: string }[] } | undefined)?.fields ?? []).map(
         (field) => [field.name, field.value ?? ''],
@@ -273,13 +331,17 @@ function SystemMessage({ message, state }: { message: MessageDTO; state: string 
     );
   }
   return (
-    <article className={`message system${message.deleted ? ' deleted' : ''} ${state}`} id={`m-${message.id}`}>
-      <span className="system-icon">{icon}</span>
-      <div className="system-text">
-        {text} <Time className="timestamp" date={message.createdAt} style="calendar" />
-        {message.deleted && <span className="deleted-tag"> (deleted)</span>}
-      </div>
-    </article>
+    <Notice
+      id={`m-${message.id}`}
+      date={message.createdAt}
+      accent="#5865f2"
+      tile={icon}
+      by={first ? noticeBy : undefined}
+      deleted={message.deleted}
+      state={state}
+    >
+      {text}
+    </Notice>
   );
 }
 

@@ -7,6 +7,7 @@ import { TicketEvent } from '@/components/message/TicketEvent';
 import { usePresence } from '@/components/ui/usePresence';
 import { formatDate, Time } from '@/components/ui/Time';
 import { startsGroup, timeline } from '@/lib/grouping';
+import { mentionedIds } from '@/lib/mentions';
 import type { HeaderMenu } from './HeaderPopout';
 import { HashIcon } from '@/components/ui/icons';
 import { SearchResults } from './SearchResults';
@@ -85,8 +86,6 @@ function merge(
   for (const id of removed) byId.delete(id);
   return [...byId.values()].sort(byTime);
 }
-
-const MENTION = /<@[!&]?(\d{17,20})>/g;
 
 function visibleRow(messageId: string): Element | null {
   const row = document.getElementById(`m-${messageId}`);
@@ -189,6 +188,8 @@ export function TicketView(props: Props) {
               : { from: current.from, count: current.count + arrived.length, settled: false },
           );
         }
+        // People are saved together with a message, so those not found before may be there now
+        lookedUp.current.clear();
         setMessages((current) => merge(current, changes, loaded.current));
       });
       current.addEventListener('removed', (event) => {
@@ -231,8 +232,7 @@ export function TicketView(props: Props) {
     const unknown = new Set<string>();
     for (const message of messages) {
       if (!members.has(message.authorId)) unknown.add(message.authorId);
-      for (const [, id] of message.content.matchAll(MENTION))
-        if (id && !members.has(id) && !roles.has(id)) unknown.add(id);
+      for (const id of mentionedIds(message)) if (!members.has(id) && !roles.has(id)) unknown.add(id);
     }
     for (const { userId } of ticket.events) if (userId && !members.has(userId)) unknown.add(userId);
     const fresh = [...unknown].filter((id) => !lookedUp.current.has(id));
@@ -431,7 +431,10 @@ export function TicketView(props: Props) {
     }
   };
 
-  const items = useMemo(() => timeline(messages, ticket.events, more), [messages, ticket.events, more]);
+  const items = useMemo(
+    () => timeline(messages, ticket.events, more, (id) => !!members.get(id)?.bot),
+    [messages, ticket.events, more, members],
+  );
   const byId = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages]);
   const unreadFrom = unread.from ? byId.get(unread.from) : undefined;
   const replyTarget = (id: string): ReplyTarget => {
@@ -545,7 +548,8 @@ export function TicketView(props: Props) {
                     {loadingOlder ? 'Loading…' : 'Load older messages'}
                   </button>
                 )}
-                {items.map(({ message, event, card, createdAt }, i) => {
+                {items.map((item, i) => {
+                  const { message, event, card, createdAt } = item;
                   const previous = items[i - 1];
                   const newDay =
                     local &&
@@ -563,7 +567,12 @@ export function TicketView(props: Props) {
                         </div>
                       )}
                       {event && (
-                        <TicketEvent event={event} ticket={ticket}>
+                        <TicketEvent
+                          event={event}
+                          ticket={ticket}
+                          first={startsGroup(item, previous, newDay)}
+                          authorId={item.authorId}
+                        >
                           {card && (
                             <Message
                               message={card}
@@ -577,7 +586,9 @@ export function TicketView(props: Props) {
                       {message && (
                         <Message
                           message={message}
-                          first={startsGroup(message, previous?.message, newDay)}
+                          first={startsGroup(item, previous, newDay)}
+                          action={item.action}
+                          noticeBy={item.authorId}
                           replyTo={message.reference ? replyTarget(message.reference) : undefined}
                           state={highlight === message.id ? 'highlight' : arrivals.has(message.id) ? 'arrived' : ''}
                         />

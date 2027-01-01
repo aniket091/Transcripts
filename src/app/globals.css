@@ -173,14 +173,12 @@ img { display: block; }
 .message.deleted .message-body { color: var(--muted); }
 .message-actions button { background: none; border: 0; padding: 5px; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
 .message-actions button:hover { background: var(--hover); color: var(--strong); }
-.message.system { display: flex; align-items: flex-start; gap: 0; padding-left: 0; min-height: 0; margin-top: 8px; color: var(--muted); font-size: 15px; }
-.system-icon { width: 72px; flex-shrink: 0; display: grid; place-items: center; padding-top: 2px; color: var(--muted); }
-.system-text { flex: 1; min-width: 0; }
-.system-text b { color: var(--strong); font-weight: 600; }
-.system-author { font-weight: 500; }
-.event-reason { width: fit-content; max-width: 560px; margin-top: 6px; padding: 8px 12px; background: var(--embed); border: 1px solid var(--divider); border-radius: 8px; color: var(--text); font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.event-card { margin-top: 6px; }
-.event-card summary { width: fit-content; margin-left: 72px; color: var(--muted); font-size: 13px; cursor: pointer; }
+.event-notice .container { margin-top: 4px; flex-direction: row; align-items: flex-start; max-width: 600px; font-size: 14px; }
+.event-notice .container > :last-child { flex: 1; min-width: 0; }
+.event-notice pre { max-width: 100%; }
+.event-tile { position: relative; flex-shrink: 0; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; background: #131514; color: #b2b5d1; }
+.event-mark { position: absolute; right: 1px; bottom: 1px; }
+.event-card summary { width: fit-content; color: var(--muted); font-size: 13px; cursor: pointer; }
 .event-card summary:hover { color: var(--text); }
 .close-card { margin: 24px 16px 8px; padding: 16px; background: var(--rail); border: 1px solid var(--divider); border-radius: 8px; }
 .close-card header { display: flex; align-items: center; gap: 16px; }
@@ -192,8 +190,7 @@ img { display: block; }
 .close-card p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
 .close-card h3 { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .02em; }
 .close-reason { margin-top: 16px; padding: 12px; background: var(--chat); border-radius: 8px; color: var(--text); font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.close-card .event-card { margin-top: 12px; }
-.close-card .event-card summary { margin-left: 0; }
+.event-card { margin-top: 12px; }
 .close-card .event-card .message { margin-top: 8px; padding-left: 56px; padding-right: 0; }
 .close-card .event-card .message:hover { background: none; }
 .close-card .event-card .avatar { left: 0; }
@@ -336,6 +333,11 @@ button.mention:hover { background: var(--blurple); color: #fff; }
 
 .components { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; max-width: 600px; }
 .container { position: relative; overflow: hidden; background: var(--embed); border: 1px solid var(--divider); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.folds details { border: 1px solid var(--divider); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+.folds details + details { margin-top: 4px; }
+.folds summary { cursor: pointer; font-weight: 600; color: var(--strong); }
+.folds details[open] > summary { margin-bottom: 8px; }
+.fold-description { display: block; font-size: 12px; font-weight: 400; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .container-accent { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
 .container .md { font-size: 14px; }
 .container .md :is(h1, h2, h3) { margin-bottom: 8px; }
@@ -405,21 +407,14 @@ a.button:hover { background: rgba(151, 151, 159, .25); }
 .ticket-history b { color: var(--strong); font-weight: 500; }
 .step-note { font-size: 12px; color: var(--muted); }
 .reason { font-size: 14px; background: var(--embed); border: 1px solid var(--divider); border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.form-card { max-width: 560px; margin: 8px 16px 16px; padding: 12px 16px; background: var(--embed); border-left: 4px solid var(--blurple); border-radius: 4px; font-size: 15px; overflow-wrap: anywhere; }
 .form-popout { padding: 8px; font-size: 15px; overflow-wrap: anywhere; }
-.form-card h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; color: var(--strong); }
 .answer + .answer { margin-top: 12px; }
 .answer-question { margin-bottom: 2px; font-size: 13px; font-weight: 600; color: var(--muted); }
-.answer.long:not(:has(:checked)) .answer-text { max-height: 132px; overflow: hidden; mask-image: linear-gradient(#000 70%, transparent); }
 .answer-options { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; padding: 0; list-style: none; }
 .answer-options li { display: flex; align-items: center; gap: 6px; padding: 2px 8px; background: var(--active); border-radius: 4px; font-size: 14px; }
 .answer-options.column { flex-direction: column; gap: 4px; }
 .answer-options.column li { padding: 0; background: none; font-size: inherit; }
 .answer-options svg { flex-shrink: 0; color: var(--blurple); }
-.answer-toggle { display: inline-block; margin-top: 4px; border-radius: 4px; color: var(--link); font-size: 14px; cursor: pointer; }
-.answer-toggle:hover { text-decoration: underline; }
-.answer-toggle:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
-.answer-toggle :checked + span, .answer-toggle :not(:checked) + span + span { display: none; }
 .member-row { display: flex; align-items: center; gap: 12px; padding: 4px 8px; border-radius: 4px; width: 100%; background: none; border: 0; text-align: left; cursor: pointer; color: inherit; }
 .member-row:hover { background: var(--hover); }
 .member-row img { width: 32px; height: 32px; border-radius: 50%; }
@@ -742,8 +737,6 @@ img[role="button"] { cursor: pointer; }
 }
 
 @media print {
-  .answer.long .answer-text { max-height: none !important; mask-image: none !important; }
-  .answer-toggle { display: none; }
   :root { --chat: #fff; --sidebar: #fff; --panel: #fff; --embed: #f4f4f5; --code: #f4f4f5; --code-block: #f4f4f5; --text: #111; --strong: #000; --muted: #555; --faint: #666; --divider: #ccc; --hover: transparent; --mention-bg: #e6e8fd; --mention-text: #3c45a5; color-scheme: light; }
   html, body { height: auto; background: #fff; }
   .app, .static-page { display: block; height: auto; overflow: visible; }

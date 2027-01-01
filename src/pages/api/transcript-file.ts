@@ -1,5 +1,5 @@
 import { renderTranscript, type TranscriptFile } from '@/transcript/render';
-import { canView, guildAccess, isStaff, seesAnswers } from '@/lib/access';
+import { canView, guildAccess, isStaff } from '@/lib/access';
 import { RenderQueue, type Requester } from '@/lib/render-queue';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { sessionCookie, sessionFrom } from '@/lib/session';
@@ -42,7 +42,6 @@ export default async function handler(request: NextApiRequest, response: NextApi
 
   let guild: GuildDTO;
   let staff: boolean;
-  let answers: boolean;
   const authorization = request.headers.authorization ?? '';
   const token = authorization.startsWith('Bearer ') ? authorization.slice('Bearer '.length) : null;
   let maxBytes = DOWNLOAD_BYTES;
@@ -54,7 +53,6 @@ export default async function handler(request: NextApiRequest, response: NextApi
     const name = typeof request.query.guildName === 'string' ? request.query.guildName.slice(0, 100) : '';
     guild = { id: ticket.guildId, name: name || `Server ${ticket.guildId.slice(-4)}`, icon: null };
     staff = request.query.view !== 'member';
-    answers = staff;
     const asked = Number(request.query.maxBytes);
     if (Number.isFinite(asked) && asked > 0) maxBytes = Math.min(Math.max(asked, MIB), 100 * MIB);
     requester = { kind: 'bot' };
@@ -70,7 +68,6 @@ export default async function handler(request: NextApiRequest, response: NextApi
     if (!access || !canView(access, ticket, ticket.category)) return response.status(404).json({ error: 'Not found.' });
     guild = access.guild;
     staff = isStaff(access, ticket.category, ticket);
-    answers = seesAnswers(access, ticket, ticket.category);
     requester = { kind: 'viewer', userId: session.userId };
   }
 
@@ -78,14 +75,13 @@ export default async function handler(request: NextApiRequest, response: NextApi
   const key = [
     ticketId,
     staff ? 'staff' : 'member',
-    answers,
     maxBytes,
     guild.name,
     ticket.updatedAt.valueOf(),
     latest._max.updatedAt?.valueOf() ?? 0,
     latest._count,
   ].join('|');
-  const file = await queue.run(requester, key, () => renderTranscript({ ticketId, guild, staff, answers, maxBytes }));
+  const file = await queue.run(requester, key, () => renderTranscript({ ticketId, guild, staff, maxBytes }));
   if (file === 'duplicate')
     return response
       .status(429)

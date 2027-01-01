@@ -383,13 +383,10 @@ export async function fullTicketDTO(row: TicketRow, answers: boolean): Promise<T
   return {
     ...ticket,
     formAnswers,
-    events: events.map(({ id, type, userId, detail, createdAt }) => ({
-      id,
-      type,
-      userId,
-      detail,
-      createdAt: createdAt.toISOString(),
-    })),
+    // tickets archived before 2027 can still have a "deleted" event, which isn't shown
+    events: events.flatMap(({ id, type, userId, detail, createdAt }) =>
+      type === 'deleted' ? [] : [{ id, type, userId, detail, createdAt: createdAt.toISOString() }],
+    ),
   };
 }
 

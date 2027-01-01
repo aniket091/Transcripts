@@ -2,7 +2,6 @@ import type { Priority, TicketEventType } from './types';
 
 interface TicketState {
   open: boolean;
-  deleted: boolean;
   name: string;
   customName: string | null;
   priority: Priority;
@@ -40,6 +39,5 @@ export function ticketEvents(before: TicketState | null, after: TicketState, now
     if (before.priority !== after.priority) add('priority', null, after.priority);
   }
   if ((before?.open ?? true) && !after.open) add('closed', after.closedById, after.closeReason, after.closedAt ?? now);
-  if (before && !before.deleted && after.deleted) add('deleted', null);
   return events;
 }

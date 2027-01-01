@@ -1,8 +1,9 @@
 import type { BotDTO, CategoryDTO, MessageDTO, TicketEventDTO, TicketListItem } from './types';
+import { mentionedIds } from './mentions';
 
 const GROUP_GAP_MS = 7 * 60_000;
 const CLOCK_DRIFT_MS = 5_000;
-const CLOSE_CARD_MS = 60_000;
+const BOT_MESSAGE_MS = 60_000;
 export const PINNED_MESSAGE = 6;
 export const POLL_RESULT = 46;
 
@@ -40,41 +41,102 @@ export function groupTickets({ bots, categories, tickets }: TicketSource): { bot
     .filter((section) => section.groups.length);
 }
 
-export function startsGroup(message: MessageDTO, previous: MessageDTO | undefined, newDay: boolean): boolean {
+/** Discord's own lines: someone pinned a message, or a poll ended */
+export const isNotice = ({ type }: MessageDTO) => type === PINNED_MESSAGE || type === POLL_RESULT;
+
+/** The close the ticket ended with, if it wasn't opened again */
+export function finalClose(events: TicketEventDTO[]): TicketEventDTO | undefined {
+  const last = events.findLast(({ type }) => type === 'closed' || type === 'reopened');
+  return last?.type === 'closed' ? last : undefined;
+}
+
+export function startsGroup(item: TimelineItem, previous: TimelineItem | undefined, newDay: boolean): boolean {
   return (
     !previous ||
     newDay ||
-    previous.authorId !== message.authorId ||
-    previous.type === PINNED_MESSAGE ||
-    previous.type === POLL_RESULT ||
-    new Date(message.createdAt).valueOf() - new Date(previous.createdAt).valueOf() > GROUP_GAP_MS
+    previous.authorId !== item.authorId ||
+    new Date(item.createdAt).valueOf() - new Date(previous.createdAt).valueOf() > GROUP_GAP_MS
   );
 }
 
-type TimelineItem = { createdAt: string } & (
-  | { message: MessageDTO; event?: undefined; card?: undefined }
-  | { event: TicketEventDTO; message?: undefined; card?: MessageDTO }
+/** `authorId` of an event or a notice is the bot it is shown as a message of, and `action` marks a message about an event */
+type TimelineItem = { createdAt: string; authorId?: string } & (
+  | { message: MessageDTO; action: boolean; event?: undefined; card?: undefined }
+  | { event: TicketEventDTO; action?: undefined; message?: undefined; card?: MessageDTO }
 );
 
-function closeCard(event: TicketEventDTO, messages: MessageDTO[], used: Set<MessageDTO>): MessageDTO | undefined {
-  if (event.type !== 'closed') return undefined;
-  const closed = Date.parse(event.createdAt);
-  const card = messages.find((message) => {
-    const after = Date.parse(message.createdAt) - closed;
-    return after >= -CLOCK_DRIFT_MS && after <= CLOSE_CARD_MS && message.components.length > 0 && !used.has(message);
+/** Whether a message was posted right after an event, or just before it by the bot's clock */
+function follows(event: TicketEventDTO, message: MessageDTO): boolean {
+  const after = Date.parse(message.createdAt) - Date.parse(event.createdAt);
+  return after >= -CLOCK_DRIFT_MS && after <= BOT_MESSAGE_MS;
+}
+
+/** The bot's own messages about this. They also say who did it, so showing the event would only repeat it */
+function announcements(event: TicketEventDTO, messages: MessageDTO[]): MessageDTO[] {
+  const { type, userId, detail } = event;
+  if (type === 'closed') return []; // has its own card
+  return messages.filter((message) => {
+    const { embeds, components } = message;
+    if ((!embeds.length && !components.length) || !follows(event, message)) return false;
+    const text = JSON.stringify([embeds, components]);
+    return (
+      new RegExp(`\\b${type}\\b`).test(text) &&
+      (!userId || mentionedIds({ content: '', embeds, components }).includes(userId)) &&
+      (!detail || text.includes(JSON.stringify(`**${detail}**`).slice(1, -1)))
+    );
   });
+}
+
+function closeCard(
+  event: TicketEventDTO,
+  messages: MessageDTO[],
+  used: Set<MessageDTO>,
+  actions: ReadonlySet<MessageDTO>,
+): MessageDTO | undefined {
+  if (event.type !== 'closed') return undefined;
+  const card = messages.find(
+    (message) => follows(event, message) && message.components.length > 0 && !used.has(message) && !actions.has(message),
+  );
   if (card) used.add(card);
   return card;
 }
 
-export function timeline(messages: MessageDTO[], events: TicketEventDTO[], more = false): TimelineItem[] {
+export function timeline(
+  messages: MessageDTO[],
+  events: TicketEventDTO[],
+  more = false,
+  isBot: (id: string) => boolean = () => false,
+): TimelineItem[] {
   const start = more ? (messages[0]?.createdAt ?? '') : '';
   const cards = new Set<MessageDTO>();
+  // shortcut: takes the first bot that posted a card, the API would have to send the ticket bot's user ID to be sure
+  const botId = messages.find(
+    ({ authorId, embeds, components }) => (embeds.length || components.length) && isBot(authorId),
+  )?.authorId;
+  const actions = new Set<MessageDTO>();
+  const final = finalClose(events);
   const happened = events
-    .filter((event) => event.createdAt >= start)
-    .map((event) => ({ createdAt: event.createdAt, event, card: closeCard(event, messages, cards) }));
+    .filter((event) => {
+      if (event.createdAt < start) return false;
+      const about = announcements(event, messages);
+      for (const message of about) actions.add(message);
+      return !about.length;
+    })
+    .map((event) => ({
+      createdAt: event.createdAt,
+      authorId: event === final ? undefined : botId,
+      event,
+      card: closeCard(event, messages, cards, actions),
+    }));
   return [
     ...happened,
-    ...messages.filter((message) => !cards.has(message)).map((message) => ({ createdAt: message.createdAt, message })),
+    ...messages
+      .filter((message) => !cards.has(message))
+      .map((message) => ({
+        createdAt: message.createdAt,
+        authorId: isNotice(message) ? botId : message.authorId,
+        message,
+        action: actions.has(message),
+      })),
   ].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }

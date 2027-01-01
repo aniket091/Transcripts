@@ -8,7 +8,6 @@ type State = Parameters<typeof ticketEvents>[1];
 
 const ticket = (fields: Partial<State> = {}): State => ({
   open: true,
-  deleted: false,
   name: 'ticket-0001',
   customName: null,
   priority: 'none',
@@ -57,7 +56,6 @@ describe('what happened to a ticket', () => {
       ['closed', 'mia', 'Done'],
     ]);
     assert.deepEqual(lines(ticket({ open: false }), ticket()), [['reopened', null, null]]);
-    assert.deepEqual(lines(ticket(), ticket({ deleted: true })), [['deleted', null, null]]);
   });
 
   it("says nothing about the bot's own renames or a deleted category", () => {

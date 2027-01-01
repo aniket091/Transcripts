@@ -3,7 +3,7 @@
 import { HeaderPopout } from './HeaderPopout';
 import type { TicketDTO } from '@/lib/types';
 import { ClipboardList } from 'lucide-react';
-import { FormAnswers } from './FormCard';
+import { FormAnswers } from './FormAnswers';
 
 export function FormPopout({ ticket, leaving, onClose }: { ticket: TicketDTO; leaving: boolean; onClose: () => void }) {
   return (
@@ -20,7 +20,7 @@ export function FormPopout({ ticket, leaving, onClose }: { ticket: TicketDTO; le
       }
     >
       <div className="form-popout">
-        <FormAnswers ticket={ticket} full />
+        <FormAnswers ticket={ticket} />
       </div>
     </HeaderPopout>
   );
