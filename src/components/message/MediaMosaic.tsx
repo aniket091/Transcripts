@@ -6,6 +6,7 @@ import { SpoilerMedia } from './SpoilerMedia';
 import { ExternalLink } from 'lucide-react';
 import { Picture } from './Picture';
 
+
 export function MediaMosaic({ items }: { items: MediaItem[] }) {
   const { offline } = useTicket();
   if (!items.length) return null;

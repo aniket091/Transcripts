@@ -3,6 +3,7 @@ import { safeEqual } from './seal';
 import { env } from './env';
 import { z } from 'zod';
 
+
 export function botFrom(authorization: string | null | undefined): string | null {
   const token = authorization?.startsWith('Bearer ') ? authorization.slice('Bearer '.length) : '';
   if (!token) return null;

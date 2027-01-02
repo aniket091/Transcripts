@@ -2,6 +2,7 @@ import { env, isDevelopment } from './env';
 import { cookies } from 'next/headers';
 import { seal, unseal } from './seal';
 
+
 const secure = () => env().PUBLIC_URL.startsWith('https://');
 export const sessionCookie = () => (secure() ? '__Host-transcripts_session' : 'transcripts_session');
 export const oauthCookie = () => (secure() ? '__Host-transcripts_oauth' : 'transcripts_oauth');

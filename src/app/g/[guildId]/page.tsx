@@ -7,6 +7,7 @@ import { requireGuild } from '@/lib/guard';
 import { House } from 'lucide-react';
 import Link from 'next/link';
 
+
 export const dynamic = 'force-dynamic';
 
 function describe(standing: Standing): string {

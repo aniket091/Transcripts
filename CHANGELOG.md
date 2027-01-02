@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **Log out:** works again in production.
+- **Downloaded transcripts:** smaller files, each picture is stored once.
+- **Insights:** people who close their own ticket no longer count as staff.
+- **Fonts:** part of the site, so a build no longer depends on Google Fonts.
+- **Health check:** a site with wrong settings shows as unhealthy.
 - **Live updates:** someone just added to a ticket no longer stays `Unknown` on a page that was already open, and people named in embeds and cards are looked up too.
 - **Ticket actions:** claiming, releasing, renaming, a new priority and the like show as a card, like the bot's own messages. So do an earlier close of a ticket that was opened again, a pinned message and an ended poll. Bots don't need to post anything for it. A card says when it happened if it sits under another message without a header.
 - **Folded parts:** Discord's collapsible component is shown, and opens and closes like in Discord.

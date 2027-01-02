@@ -1,3 +1,4 @@
+import type { AttachmentDTO, BotDTO, CategoryDTO, FormAnswer, MemberDTO, MessageDTO, PollDTO, Priority, ReactionDTO, RoleDTO, StickerDTO, TicketDTO, TicketListItem } from './types';
 import { canView, isStaff, seesAnswers, type GuildAccess } from './access';
 import { isAudio, isImage, isVideo } from '@/components/message/media';
 import { hiddenStatuses, type HiddenStatus } from './grouping';
@@ -6,21 +7,7 @@ import type { Has, MessageSearch } from './search';
 import { botProfiles } from './bot-profiles';
 import { fileUrl } from './files';
 import { db } from './db';
-import type {
-  AttachmentDTO,
-  BotDTO,
-  CategoryDTO,
-  FormAnswer,
-  MemberDTO,
-  MessageDTO,
-  PollDTO,
-  Priority,
-  ReactionDTO,
-  RoleDTO,
-  StickerDTO,
-  TicketDTO,
-  TicketListItem,
-} from './types';
+
 
 const LIST_PAGE = 100;
 const LIST_MAX = 1000;
@@ -239,7 +226,7 @@ async function sources(
   };
 }
 
-export interface TicketList {
+interface TicketList {
   bots: BotDTO[];
   categories: CategoryDTO[];
   tickets: TicketListItem[];

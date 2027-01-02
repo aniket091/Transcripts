@@ -4,6 +4,7 @@ import { getSession, type Session } from './session';
 import { notFound, redirect } from 'next/navigation';
 import { viewTicket } from './tickets';
 
+
 export async function requireGuild(
   guildId: string,
   returnTo: string,

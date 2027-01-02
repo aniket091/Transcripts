@@ -7,6 +7,7 @@ import { useCallback, useRef, useState } from 'react';
 import type { HiddenStatus } from '@/lib/grouping';
 import { useHiddenTickets } from './HiddenTickets';
 
+
 const SWITCHES: [HiddenStatus, string][] = [
   ['closed', 'Closed tickets'],
   ['deleted', 'Deleted tickets'],

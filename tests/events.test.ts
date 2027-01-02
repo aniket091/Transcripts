@@ -2,6 +2,7 @@ import { ticketEvents } from '../src/lib/events';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
+
 const NOW = new Date('2026-01-02T00:00:00Z');
 const at = (hour: number) => new Date(Date.UTC(2026, 0, 1, hour));
 type State = Parameters<typeof ticketEvents>[1];

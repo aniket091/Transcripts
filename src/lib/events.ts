@@ -1,5 +1,6 @@
 import type { Priority, TicketEventType } from './types';
 
+
 interface TicketState {
   open: boolean;
   name: string;

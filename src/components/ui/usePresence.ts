@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
+
 const EXIT_MS = 150;
 
 export function usePresence<T>(value: T | null): { shown: T | null; leaving: boolean } {

@@ -8,6 +8,7 @@ import { requireGuild } from '@/lib/guard';
 import { length } from '@/lib/duration';
 import Link from 'next/link';
 
+
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Insights' };
 

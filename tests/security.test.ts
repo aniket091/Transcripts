@@ -3,7 +3,9 @@ import { safeEqual, seal, unseal } from '../src/lib/seal';
 import { safeReturnTo } from '../src/lib/session';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import config from '../next.config';
 import path from 'node:path';
+
 
 const SECRET = 'a'.repeat(40);
 
@@ -33,6 +35,14 @@ describe('sealed cookies', () => {
     assert.equal(safeEqual('abc', 'abc'), true);
     assert.equal(safeEqual('abc', 'abd'), false);
     assert.equal(safeEqual('abc', 'abcd'), false);
+  });
+});
+
+describe('the log out form', () => {
+  it('sends its origin, which the log out route checks', async () => {
+    const [page] = await config.headers!();
+    const policy = page!.headers.find(({ key }) => key === 'Referrer-Policy')?.value;
+    assert.equal(policy, 'same-origin');
   });
 });
 

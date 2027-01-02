@@ -8,6 +8,7 @@ import type { MessageDTO } from '@/lib/types';
 import { useTicket } from './TicketContext';
 import { Time } from '@/components/ui/Time';
 
+
 export function PinCard({ message, onJump }: { message: MessageDTO; onJump?: (id: string) => void }) {
   const { members } = useTicket();
   const author = members.get(message.authorId);

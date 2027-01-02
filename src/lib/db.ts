@@ -2,6 +2,7 @@ import { PrismaClient } from '@/generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { env } from './env';
 
+
 const shared = globalThis as unknown as { prisma?: PrismaClient };
 
 export function db(): PrismaClient {

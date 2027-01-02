@@ -3,6 +3,7 @@ import { memberRoles, userGuilds } from './discord';
 import type { GuildDTO } from './types';
 import { db } from './db';
 
+
 const ADMINISTRATOR = 0x8n;
 
 export interface GuildAccess {

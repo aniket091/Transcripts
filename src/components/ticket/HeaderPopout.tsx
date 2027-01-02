@@ -4,6 +4,7 @@ import { useDialogFocus } from '@/components/ui/useDialogFocus';
 import { useDismiss } from '@/components/ui/useDismiss';
 import { useRef, type ReactNode } from 'react';
 
+
 export type HeaderMenu = 'form' | 'notes' | 'pins';
 
 export interface HeaderPopoutProps {

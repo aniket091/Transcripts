@@ -1,12 +1,13 @@
 import { renderTranscript, type TranscriptFile } from '@/transcript/render';
-import { canView, guildAccess, isStaff } from '@/lib/access';
 import { RenderQueue, type Requester } from '@/lib/render-queue';
+import { canView, guildAccess, isStaff } from '@/lib/access';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { sessionCookie, sessionFrom } from '@/lib/session';
 import { DiscordAuthError } from '@/lib/discord';
 import type { GuildDTO } from '@/lib/types';
 import { botFrom } from '@/lib/bots';
 import { db } from '@/lib/db';
+
 
 const MIB = 1024 * 1024;
 
@@ -18,7 +19,7 @@ const queue = new RenderQueue<TranscriptFile | null>({
   viewers: 2,
   viewersWaiting: 8,
   cacheMs: 5 * 60_000,
-  cacheSize: 6,
+  cacheSize: 2,
   cacheable: (file) => !!file && 'html' in file && file.html.length <= DOWNLOAD_BYTES,
 });
 

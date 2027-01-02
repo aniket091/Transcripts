@@ -4,6 +4,7 @@ import { getSession } from '@/lib/session';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
+
 export const dynamic = 'force-dynamic';
 
 const ERRORS: Record<string, string> = {

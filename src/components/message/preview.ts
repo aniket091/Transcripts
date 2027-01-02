@@ -1,5 +1,6 @@
 import type { MessageDTO } from '@/lib/types';
 
+
 function componentText(components: unknown[]): string | null {
   for (const value of components) {
     const component = value as { type?: number; content?: unknown; components?: unknown[] } | null;

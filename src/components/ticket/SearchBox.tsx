@@ -1,5 +1,6 @@
 'use client';
 
+import { AtSign, Bot, CalendarArrowDown, CalendarArrowUp, CalendarDays, Paperclip, Pin, Search, SlidersHorizontal, UserRound, X, type LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { filterText, SEARCH_KEYS, SEARCH_WORDS, type SearchKey } from '@/lib/search';
 import { SEARCH_INPUT } from '@/components/ui/searchInput';
@@ -9,20 +10,7 @@ import { SearchFilters } from './SearchFilters';
 import { Avatar } from '@/components/ui/Avatar';
 import { useTicket } from './TicketContext';
 import { dayText } from '@/lib/days';
-import {
-  AtSign,
-  Bot,
-  CalendarArrowDown,
-  CalendarArrowUp,
-  CalendarDays,
-  Paperclip,
-  Pin,
-  Search,
-  SlidersHorizontal,
-  UserRound,
-  X,
-  type LucideIcon,
-} from 'lucide-react';
+
 
 const MAX_PEOPLE = 8;
 

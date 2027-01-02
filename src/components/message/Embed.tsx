@@ -6,11 +6,12 @@ import { useTicket } from '@/components/ticket/TicketContext';
 import type { AttachmentDTO } from '@/lib/types';
 import { OnlineMedia } from './MediaMosaic';
 import { Time } from '@/components/ui/Time';
+import type { ReactNode } from 'react';
 import { Markdown } from './Markdown';
 import { EmojiText } from './Emoji';
-import type { ReactNode } from 'react';
 import { Picture } from './Picture';
 import { Play } from 'lucide-react';
+
 
 const safeLink = (url: unknown) => (typeof url === 'string' && /^https?:\/\//.test(url) ? url : undefined);
 

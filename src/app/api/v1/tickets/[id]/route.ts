@@ -4,6 +4,7 @@ import { ticketEvents } from '@/lib/events';
 import { env } from '@/lib/env';
 import { db } from '@/lib/db';
 
+
 type Params = { params: Promise<{ id: string }> };
 
 export const PUT = (request: Request, { params }: Params) =>

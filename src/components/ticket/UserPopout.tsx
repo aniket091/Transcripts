@@ -10,6 +10,7 @@ import { useTicket } from './TicketContext';
 import { Time } from '@/components/ui/Time';
 import { Check, Copy } from 'lucide-react';
 
+
 const GAP = 8;
 
 export function UserPopout({

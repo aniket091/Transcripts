@@ -14,6 +14,7 @@ import { createPortal } from 'react-dom';
 import { Search } from 'lucide-react';
 import Link from 'next/link';
 
+
 const PAGE = 25;
 const NO_FILTERS = { bot: '', status: '', category: '', priority: '', claimed: '' };
 

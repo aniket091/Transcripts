@@ -1,27 +1,16 @@
 'use client';
 
+import { Check, Flag, FolderInput, Hand, Lock, LockOpen, Pencil, UserMinus, UserPlus, X, type LucideIcon } from 'lucide-react';
 import type { TicketDTO, TicketEventDTO, TicketEventType } from '@/lib/types';
 import { useTicket } from '@/components/ticket/TicketContext';
 import { Avatar } from '@/components/ui/Avatar';
 import { Time } from '@/components/ui/Time';
+import { finalClose } from '@/lib/grouping';
 import { duration } from '@/lib/duration';
 import { authorName, Name } from './Name';
-import { finalClose } from '@/lib/grouping';
-import { Notice } from './Message';
 import type { ReactNode } from 'react';
-import {
-  Check,
-  Flag,
-  FolderInput,
-  Hand,
-  Lock,
-  LockOpen,
-  Pencil,
-  UserMinus,
-  UserPlus,
-  X,
-  type LucideIcon,
-} from 'lucide-react';
+import { Notice } from './Message';
+
 
 const EVENTS: Record<TicketEventType, [LucideIcon, (user: ReactNode, detail: string | null) => ReactNode]> = {
   claimed: [Hand, (user) => <>{user} claimed the ticket.</>],
@@ -59,7 +48,6 @@ const EVENTS: Record<TicketEventType, [LucideIcon, (user: ReactNode, detail: str
   ],
 };
 
-/** What the bot posted no message about looks like one of its cards */
 const CARDS: Record<TicketEventType, { accent: string; icon?: string; mark?: [LucideIcon, color: string] }> = {
   claimed: { accent: '#5865f2', mark: [Check, '#00e69b'] },
   released: { accent: '#f23f43', mark: [X, '#ff3d51'] },
@@ -82,9 +70,7 @@ export function TicketEvent({
   event: TicketEventDTO;
   ticket: TicketDTO;
   first: boolean;
-  /** The bot a card is shown as a message of */
   authorId?: string;
-  /** The bot's message about the final close */
   children?: ReactNode;
 }) {
   const { members } = useTicket();

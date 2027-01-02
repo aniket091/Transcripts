@@ -1,5 +1,7 @@
 'use client';
 
+import { Archive, ArrowDown, ArrowLeft, Check, CircleDot, ClipboardList, Download, Lock, Pin, Search, StickyNote, Users, type LucideIcon } from 'lucide-react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { CategoryDTO, GuildDTO, MemberDTO, MessageDTO, RoleDTO, TicketDTO } from '@/lib/types';
 import { TicketContext, type TicketContextValue } from './TicketContext';
 import { Message, type ReplyTarget } from '@/components/message/Message';
@@ -7,10 +9,10 @@ import { TicketEvent } from '@/components/message/TicketEvent';
 import { usePresence } from '@/components/ui/usePresence';
 import { formatDate, Time } from '@/components/ui/Time';
 import { startsGroup, timeline } from '@/lib/grouping';
-import { mentionedIds } from '@/lib/mentions';
 import type { HeaderMenu } from './HeaderPopout';
 import { HashIcon } from '@/components/ui/icons';
 import { SearchResults } from './SearchResults';
+import { mentionedIds } from '@/lib/mentions';
 import { NotesPopout } from './NotesPopout';
 import { TicketPanel } from './TicketPanel';
 import { FormPopout } from './FormPopout';
@@ -19,31 +21,7 @@ import { UserPopout } from './UserPopout';
 import { SearchBox } from './SearchBox';
 import { Lightbox } from './Lightbox';
 import Link from 'next/link';
-import {
-  Fragment,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
-import {
-  Archive,
-  ArrowDown,
-  ArrowLeft,
-  Check,
-  CircleDot,
-  ClipboardList,
-  Download,
-  Lock,
-  Pin,
-  Search,
-  StickyNote,
-  Users,
-  type LucideIcon,
-} from 'lucide-react';
+
 
 const RETRY_MS = 30_000;
 const MAX_JUMP_PAGES = 20;
@@ -188,7 +166,6 @@ export function TicketView(props: Props) {
               : { from: current.from, count: current.count + arrived.length, settled: false },
           );
         }
-        // People are saved together with a message, so those not found before may be there now
         lookedUp.current.clear();
         setMessages((current) => merge(current, changes, loaded.current));
       });
@@ -338,7 +315,11 @@ export function TicketView(props: Props) {
           setMore(hasMore);
         }
         if (!pages.some((message) => message.id === id)) {
-          notify("That message isn't in this transcript.");
+          notify(
+            hasMore
+              ? "That message couldn't be loaded yet. Try again to keep looking."
+              : "That message isn't in this transcript.",
+          );
           return;
         }
       }

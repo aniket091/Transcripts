@@ -5,6 +5,7 @@ import { Download, File } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { formatSize } from './media';
 
+
 const PREVIEW_BYTES = 64 * 1024;
 const COLLAPSED_LINES = 12;
 

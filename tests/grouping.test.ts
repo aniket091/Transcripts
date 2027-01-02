@@ -4,6 +4,7 @@ import { mentionedIds } from '../src/lib/mentions';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
+
 const ticket = (id: string, bot: string, categoryId: number | null) => ({ id, bot, categoryId }) as TicketListItem;
 
 describe('the ticket list of a server', () => {

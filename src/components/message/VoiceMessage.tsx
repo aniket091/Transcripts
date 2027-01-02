@@ -5,6 +5,7 @@ import { useMemo, useRef, useState } from 'react';
 import type { AttachmentDTO } from '@/lib/types';
 import { Pause, Play } from 'lucide-react';
 
+
 export function VoiceMessage({ attachment }: { attachment: AttachmentDTO }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);

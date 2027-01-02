@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { authorizeUrl } from '@/lib/discord';
 import { randomBytes } from 'node:crypto';
 
+
 export function GET(request: NextRequest) {
   const state = randomBytes(16).toString('hex');
   const returnTo = safeReturnTo(request.nextUrl.searchParams.get('returnTo'));

@@ -1,6 +1,7 @@
 import type { MemberDTO } from './types';
 import { parseDay } from './days';
 
+
 export const SEARCH_KEYS = ['from', 'mentions', 'has', 'before', 'after', 'during', 'author', 'pinned'] as const;
 export const DAY_KEYS = ['before', 'after', 'during'] as const;
 export const SEARCH_WORDS = {
@@ -44,7 +45,7 @@ const isHas = (value: string): value is Has => (SEARCH_WORDS.has as readonly str
 const isDay = (key: SearchKey) => (DAY_KEYS as readonly string[]).includes(key);
 const isPerson = (key: SearchKey) => key === 'from' || key === 'mentions';
 
-export function findPerson(people: MemberDTO[], value: string): MemberDTO | undefined {
+function findPerson(people: MemberDTO[], value: string): MemberDTO | undefined {
   const name = value.toLowerCase();
   return people.find((member) => member.id === name || member.username.toLowerCase() === name);
 }

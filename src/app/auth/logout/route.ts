@@ -3,6 +3,7 @@ import { revokeToken } from '@/lib/discord';
 import { NextResponse } from 'next/server';
 import { env } from '@/lib/env';
 
+
 export async function POST(request: Request) {
   const { PUBLIC_URL } = env();
   const origin = request.headers.get('origin');

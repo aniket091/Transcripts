@@ -4,6 +4,7 @@ import type { MessageDTO, TicketDTO } from '@/lib/types';
 import type { NextRequest } from 'next/server';
 import { apiTicket } from '@/lib/guard';
 
+
 export const dynamic = 'force-dynamic';
 
 const POLL_MS = 2_000;
@@ -118,6 +119,7 @@ export async function GET(
           if (ticket?.deleted) return close();
         } catch (error) {
           console.error(`Catching up on ticket ${ticketId} failed.`, error);
+          return close();
         }
       }
 

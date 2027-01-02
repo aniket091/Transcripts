@@ -5,6 +5,7 @@ import { requireGuild } from '@/lib/guard';
 import type { Metadata } from 'next';
 import { cache } from 'react';
 
+
 export const dynamic = 'force-dynamic';
 
 type Params = Promise<{ guildId: string; ticketId: string }>;

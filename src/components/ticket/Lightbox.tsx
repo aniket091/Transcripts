@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Download, ExternalLink, X } from 'lucide-rea
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDialogFocus } from '@/components/ui/useDialogFocus';
 
+
 export function Lightbox({ start, leaving, onClose }: { start: string; leaving: boolean; onClose: () => void }) {
   const [items] = useState(() => [
     ...new Set(

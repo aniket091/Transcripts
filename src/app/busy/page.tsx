@@ -1,5 +1,6 @@
 import { safeReturnTo } from '@/lib/session';
 
+
 export const metadata = { title: 'Discord is busy' };
 
 export default async function Busy({ searchParams }: { searchParams: Promise<{ returnTo?: string }> }) {

@@ -1,5 +1,6 @@
 import { TtlMap } from './ttl-map';
 
+
 export type Requester = { kind: 'bot' } | { kind: 'viewer'; userId: string };
 
 type Refusal = 'busy' | 'duplicate';

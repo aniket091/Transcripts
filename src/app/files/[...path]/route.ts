@@ -8,6 +8,7 @@ import { stat } from 'node:fs/promises';
 import { env } from '@/lib/env';
 import { db } from '@/lib/db';
 
+
 const notFound = () => new Response('Not found.', { status: 404 });
 
 export async function GET(request: Request, { params }: { params: Promise<{ path: string[] }> }) {

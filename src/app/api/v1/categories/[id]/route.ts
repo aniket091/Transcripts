@@ -2,6 +2,7 @@ import { botRoute, categoryBody, ids, ok, param } from '@/lib/bots';
 import type { Prisma } from '@/generated/prisma/client';
 import { db } from '@/lib/db';
 
+
 type Params = { params: Promise<{ id: string }> };
 
 export const PUT = (request: Request, { params }: Params) =>

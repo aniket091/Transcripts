@@ -2,6 +2,7 @@
 
 import { useBroken } from './useBroken';
 
+
 const FALLBACK = 'https://cdn.discordapp.com/embed/avatars/0.png';
 
 export function Avatar({ src, alt = '', size }: { src: string | null; alt?: string; size?: number }) {

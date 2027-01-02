@@ -2,6 +2,7 @@ import { isStaff, type GuildAccess } from './access';
 import type { CategoryDTO } from './types';
 import { db } from './db';
 
+
 export interface InsightRow {
   categoryId: number | null;
   open: boolean;
@@ -10,6 +11,7 @@ export interface InsightRow {
   claimedAt: Date | null;
   firstResponseAt: Date | null;
   closedAt: Date | null;
+  createdById: string;
   claimedById: string | null;
   closedById: string | null;
 }
@@ -62,13 +64,15 @@ export function summarize(
   for (const row of rows) {
     const key =
       row.categoryId !== null && categories.some((category) => category.id === row.categoryId) ? row.categoryId : null;
-    byCategory.set(key, [...(byCategory.get(key) ?? []), row]);
+    const list = byCategory.get(key);
+    if (list) list.push(row);
+    else byCategory.set(key, [row]);
   }
   const people = new Map<string, { claimed: InsightRow[]; closed: number }>();
   const person = (id: string) => people.get(id) ?? people.set(id, { claimed: [], closed: 0 }).get(id)!;
   for (const row of rows) {
     if (row.claimedById) person(row.claimedById).claimed.push(row);
-    if (row.closedById) person(row.closedById).closed++;
+    if (row.closedById && row.closedById !== row.createdById) person(row.closedById).closed++;
   }
 
   return {
@@ -136,6 +140,7 @@ export async function serverInsights(
       claimedAt: true,
       firstResponseAt: true,
       closedAt: true,
+      createdById: true,
       claimedById: true,
       closedById: true,
     },

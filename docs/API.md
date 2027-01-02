@@ -17,6 +17,70 @@ Bodies are JSON, and dates are ISO strings or timestamps in milliseconds. Every 
 ```
 
 
+## Example
+A small helper that sends JSON with the bot's token:
+```ts
+const API = 'https://transcripts.example.com/api/v1';
+
+async function send(method: string, path: string, body: unknown) {
+  const response = await fetch(`${API}${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${process.env.TRANSCRIPTS_TOKEN}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw new Error(`${response.status}: ${await response.text()}`);
+  return response.json();
+}
+```
+
+**1. The category,** with the roles that can read its tickets:
+```ts
+await send('PUT', '/categories/1', {
+  guildId: guild.id,
+  name: 'Support',
+  supportRoles: [staffRole.id],
+  questions: [],
+});
+```
+
+**2. The ticket.** `url` is its page on the site:
+```ts
+const { url } = await send('PUT', `/tickets/${channel.id}`, {
+  guildId: guild.id,
+  categoryId: 1,
+  number: 42,
+  name: channel.name,
+  open: true,
+  createdAt: channel.createdAt,
+  createdById: opener.id,
+});
+```
+
+**3. Each message,** with its author:
+```ts
+await send('POST', `/tickets/${channel.id}/messages`, {
+  roles: [],
+  members: [
+    {
+      memberId: message.author.id,
+      username: message.author.username,
+      displayName: message.author.displayName,
+      bot: message.author.bot,
+      avatar: null,
+      roles: [],
+      hoistRoleId: null,
+    },
+  ],
+  message: {
+    id: message.id,
+    authorId: message.author.id,
+    createdAt: message.createdAt,
+    content: [message.content],
+  },
+});
+```
+
+
 ## Calls
 | Method | Path | Description |
 | :---: | --- | --- |

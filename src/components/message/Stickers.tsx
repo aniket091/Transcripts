@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { StickerDTO } from '@/lib/types';
 import { StickerIcon } from 'lucide-react';
 
+
 const LOTTIE = 3;
 
 export function Stickers({ stickers }: { stickers: StickerDTO[] }) {

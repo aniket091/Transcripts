@@ -11,6 +11,7 @@ import { Markdown } from './Markdown';
 import { Picture } from './Picture';
 import { AnyEmoji } from './Emoji';
 
+
 interface UnfurledMedia {
   url?: string;
   proxy_url?: string;
@@ -283,7 +284,6 @@ export function MessageComponents({
 }: {
   components: unknown[];
   attachments: AttachmentDTO[];
-  /** Goes after each text */
   suffix?: ReactNode;
 }) {
   const ticket = useTicket();

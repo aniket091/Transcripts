@@ -2,6 +2,7 @@ import { oneLine, parseInline, parseMarkdown } from '../src/lib/markdown';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
+
 describe('markdown', () => {
   it('formats text, nested', () => {
     assert.deepEqual(parseInline('**bold *both***'), [

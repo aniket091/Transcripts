@@ -1,6 +1,7 @@
 import { pinnedMessages } from '@/lib/tickets';
 import { apiTicket } from '@/lib/guard';
 
+
 export async function GET(_request: Request, { params }: { params: Promise<{ guildId: string; ticketId: string }> }) {
   const { guildId, ticketId } = await params;
   const view = await apiTicket(guildId, ticketId);

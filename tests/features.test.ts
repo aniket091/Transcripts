@@ -6,6 +6,7 @@ import { length } from '../src/lib/duration';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
+
 const MINUTE = 60_000;
 const at = (minutes: number) => new Date(Date.UTC(2026, 0, 1) + minutes * MINUTE);
 const row = (fields: Partial<InsightRow>): InsightRow => ({
@@ -16,12 +17,17 @@ const row = (fields: Partial<InsightRow>): InsightRow => ({
   claimedAt: null,
   firstResponseAt: null,
   closedAt: null,
+  createdById: 'creator',
   claimedById: null,
   closedById: null,
   ...fields,
 });
 
 describe('staff insights', () => {
+  it('leave out members who closed their own ticket', () => {
+    assert.deepEqual(summarize([row({ closedById: 'creator', closedAt: at(5) })], []).staff, []);
+  });
+
   it('give medians and averages per server, category and staff member', () => {
     const data = summarize(
       [

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+
 const TOKEN = 't'.repeat(20);
 const AVATAR = `${'a'.repeat(32)}.png`;
 const UPLOAD = '100000000000000001-100000000000000002.png';

@@ -5,6 +5,7 @@ import type { TicketDTO } from '@/lib/types';
 import { ClipboardList } from 'lucide-react';
 import { FormAnswers } from './FormAnswers';
 
+
 export function FormPopout({ ticket, leaving, onClose }: { ticket: TicketDTO; leaving: boolean; onClose: () => void }) {
   return (
     <HeaderPopout

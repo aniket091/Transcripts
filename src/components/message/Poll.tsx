@@ -4,6 +4,7 @@ import { AnyEmoji, EmojiText } from './Emoji';
 import { Time } from '@/components/ui/Time';
 import type { PollDTO } from '@/lib/types';
 
+
 export function Poll({ poll }: { poll: PollDTO }) {
   const total = poll.answers.reduce((sum, answer) => sum + answer.votes, 0);
   const top = Math.max(0, ...poll.answers.map((answer) => answer.votes));

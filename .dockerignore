@@ -11,7 +11,6 @@ next-env.d.ts
 tests
 scripts
 docs
-.claude
 
 .git
 .github

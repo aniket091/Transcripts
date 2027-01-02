@@ -1,19 +1,11 @@
+import { attachmentFor, fitSize, isExpired, isImage, isText, mosaicSpans, resolveMedia, shownElsewhere, waveformBars } from '../src/components/message/media';
 import { fieldColumns, groupEmbeds } from '../src/components/message/embeds';
 import { emojiOnlyCount, splitEmoji, twemojiUrl } from '../src/lib/emoji';
 import { messageDTO, optionLabels } from '../src/lib/tickets';
 import type { AttachmentDTO } from '../src/lib/types';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  attachmentFor,
-  fitSize,
-  isExpired,
-  isText,
-  mosaicSpans,
-  resolveMedia,
-  shownElsewhere,
-  waveformBars,
-} from '../src/components/message/media';
+
 
 const file = (id: string, name: string, saved = true): AttachmentDTO => ({
   id,
@@ -84,6 +76,12 @@ describe('media', () => {
     assert.equal(isExpired(at('7fffffff'), Date.UTC(2026, 0, 1)), false);
     assert.equal(isExpired({ saved: true, url: '/files/uploads/1-2.png' }), false);
     assert.equal(isExpired({ saved: false, url: 'https://example.com/a.png' }), false);
+  });
+
+  it('shows only the pictures a browser can draw', () => {
+    assert.equal(isImage({ name: 'photo.png', contentType: 'image/png' }), true);
+    assert.equal(isImage({ name: 'photo.heic', contentType: 'image/heic' }), false);
+    assert.equal(isImage({ name: 'photo.jpg', contentType: null }), true);
   });
 
   it('previews text and code files', () => {

@@ -3,6 +3,7 @@
 import { customEmojiUrl, splitEmoji, twemojiUrl } from '@/lib/emoji';
 import { useBroken } from '@/components/ui/useBroken';
 
+
 export function Twemoji({ emoji, className = 'emoji' }: { emoji: string; className?: string }) {
   const { broken, image } = useBroken(twemojiUrl(emoji));
   if (broken) return <>{emoji}</>;

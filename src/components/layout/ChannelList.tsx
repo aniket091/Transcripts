@@ -10,6 +10,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 
+
 const REFRESH_MS = 30_000;
 const PAGE = 100;
 

@@ -5,6 +5,7 @@ import { useMessages } from './useMessages';
 import { StickyNote } from 'lucide-react';
 import { PinCard } from './PinCard';
 
+
 export function NotesPopout({ url, leaving, onClose }: HeaderPopoutProps) {
   const notes = useMessages(url);
   return (

@@ -2,8 +2,8 @@
 
 import { BellOff, IdCard, Link, Pin, Vote } from 'lucide-react';
 import { useTicket } from '@/components/ticket/TicketContext';
-import { isNotice, PINNED_MESSAGE } from '@/lib/grouping';
 import type { MessageDTO, ReactionDTO } from '@/lib/types';
+import { isNotice, PINNED_MESSAGE } from '@/lib/grouping';
 import { CustomEmoji, EmojiText, Twemoji } from './Emoji';
 import { MessageComponents } from './MessageComponents';
 import { Avatar } from '@/components/ui/Avatar';
@@ -19,6 +19,7 @@ import { Stickers } from './Stickers';
 import { Embed } from './Embed';
 import { Poll } from './Poll';
 
+
 const SUPPRESS_EMBEDS = 1 << 2;
 const SILENT = 1 << 12;
 const VOICE_MESSAGE = 1 << 13;
@@ -30,9 +31,7 @@ interface MessageProps {
   first: boolean;
   replyTo: ReplyTarget | undefined;
   state?: string;
-  /** About something that happened to the ticket, so it says when even without a header */
   action?: boolean;
-  /** The bot a pin or an ended poll is shown as a message of */
   noticeBy?: string;
 }
 
@@ -41,7 +40,7 @@ export function Message(props: MessageProps) {
   return <UserMessage {...props} />;
 }
 
-export function AuthorHeader({ id, date, children }: { id: string; date: string; children?: React.ReactNode }) {
+function AuthorHeader({ id, date, children }: { id: string; date: string; children?: React.ReactNode }) {
   const { members, openUser } = useTicket();
   const author = members.get(id);
   return (
@@ -66,7 +65,6 @@ export function AuthorHeader({ id, date, children }: { id: string; date: string;
   );
 }
 
-/** One line in a card, like the bot's own short messages. It says when, unless the header above it does */
 export function Notice({
   date,
   accent,
@@ -81,7 +79,6 @@ export function Notice({
   date: string;
   accent: string;
   tile: React.ReactNode;
-  /** The bot in the header, without one it belongs to the message above */
   by?: string;
   id?: string;
   deleted?: boolean;

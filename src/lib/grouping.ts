@@ -1,11 +1,12 @@
 import type { BotDTO, CategoryDTO, MessageDTO, TicketEventDTO, TicketListItem } from './types';
 import { mentionedIds } from './mentions';
 
+
 const GROUP_GAP_MS = 7 * 60_000;
 const CLOCK_DRIFT_MS = 5_000;
 const BOT_MESSAGE_MS = 60_000;
 export const PINNED_MESSAGE = 6;
-export const POLL_RESULT = 46;
+const POLL_RESULT = 46;
 
 export const HIDDEN_COOKIE = 'hidden-tickets';
 export type HiddenStatus = 'closed' | 'deleted';
@@ -41,10 +42,8 @@ export function groupTickets({ bots, categories, tickets }: TicketSource): { bot
     .filter((section) => section.groups.length);
 }
 
-/** Discord's own lines: someone pinned a message, or a poll ended */
 export const isNotice = ({ type }: MessageDTO) => type === PINNED_MESSAGE || type === POLL_RESULT;
 
-/** The close the ticket ended with, if it wasn't opened again */
 export function finalClose(events: TicketEventDTO[]): TicketEventDTO | undefined {
   const last = events.findLast(({ type }) => type === 'closed' || type === 'reopened');
   return last?.type === 'closed' ? last : undefined;
@@ -59,22 +58,19 @@ export function startsGroup(item: TimelineItem, previous: TimelineItem | undefin
   );
 }
 
-/** `authorId` of an event or a notice is the bot it is shown as a message of, and `action` marks a message about an event */
 type TimelineItem = { createdAt: string; authorId?: string } & (
   | { message: MessageDTO; action: boolean; event?: undefined; card?: undefined }
   | { event: TicketEventDTO; action?: undefined; message?: undefined; card?: MessageDTO }
 );
 
-/** Whether a message was posted right after an event, or just before it by the bot's clock */
 function follows(event: TicketEventDTO, message: MessageDTO): boolean {
   const after = Date.parse(message.createdAt) - Date.parse(event.createdAt);
   return after >= -CLOCK_DRIFT_MS && after <= BOT_MESSAGE_MS;
 }
 
-/** The bot's own messages about this. They also say who did it, so showing the event would only repeat it */
 function announcements(event: TicketEventDTO, messages: MessageDTO[]): MessageDTO[] {
   const { type, userId, detail } = event;
-  if (type === 'closed') return []; // has its own card
+  if (type === 'closed') return [];
   return messages.filter((message) => {
     const { embeds, components } = message;
     if ((!embeds.length && !components.length) || !follows(event, message)) return false;

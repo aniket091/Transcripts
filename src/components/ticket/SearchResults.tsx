@@ -7,6 +7,7 @@ import { useTicket } from './TicketContext';
 import { PinCard } from './PinCard';
 import { X } from 'lucide-react';
 
+
 interface Result {
   params: string;
   failed?: boolean;

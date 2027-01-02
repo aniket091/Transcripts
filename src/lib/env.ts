@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+
 const schema = z.object({
   DATABASE_URL: z.url(),
   DISCORD_CLIENT_ID: z.string().min(1),

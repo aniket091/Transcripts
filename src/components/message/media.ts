@@ -1,5 +1,6 @@
 import type { AttachmentDTO, MessageDTO } from '@/lib/types';
 
+
 const CDN_ATTACHMENT =
   /^https:\/\/(?:cdn\.discordapp\.com|media\.discordapp\.net)\/(?:ephemeral-)?attachments\/\d+\/(\d+)\//;
 
@@ -55,11 +56,15 @@ export function shownElsewhere(message: Pick<MessageDTO, 'attachments' | 'embeds
 type Typed = Pick<AttachmentDTO, 'contentType' | 'name'>;
 
 export function isImage(attachment: Typed): boolean {
-  return attachment.contentType?.startsWith('image/') ?? /\.(png|jpe?g|gif|webp|avif)$/i.test(attachment.name);
+  return attachment.contentType
+    ? /^image\/(png|jpe?g|gif|webp|avif)\b/.test(attachment.contentType)
+    : /\.(png|jpe?g|gif|webp|avif)$/i.test(attachment.name);
 }
 
 export function isVideo(attachment: Typed): boolean {
-  return attachment.contentType?.startsWith('video/') ?? /\.(mp4|webm|mov)$/i.test(attachment.name);
+  return attachment.contentType
+    ? /^video\/(mp4|webm|quicktime)\b/.test(attachment.contentType)
+    : /\.(mp4|webm|mov)$/i.test(attachment.name);
 }
 
 export function isAudio(attachment: Typed): boolean {

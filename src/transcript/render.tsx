@@ -17,6 +17,7 @@ import { env } from '@/lib/env';
 import { db } from '@/lib/db';
 import path from 'node:path';
 
+
 const VOICE_MESSAGE = 1 << 13;
 
 const FILE_CSS = `
@@ -219,19 +220,10 @@ async function renderFile(
     </TicketContext.Provider>,
   );
 
-  const assets: string[] = [];
-  const numbers = new Map<string, number>();
   const markup = body.replace(
-    / (src|href|data-lightbox)="(data:[\w/.+-]+;base64,[A-Za-z0-9+/=]+)"/g,
-    (_match, attribute: string, uri: string) => {
-      let number = numbers.get(uri);
-      if (number === undefined) {
-        number = assets.length;
-        assets.push(uri);
-        numbers.set(uri, number);
-      }
-      return attribute === 'data-lightbox' ? ' data-lightbox=""' : ` data-asset-${attribute}="${number}"`;
-    },
+    / (src|href|data-lightbox)="data:asset,(\d+)"/g,
+    (_match, attribute: string, number: string) =>
+      attribute === 'data-lightbox' ? ' data-lightbox=""' : ` data-asset-${attribute}="${number}"`,
   );
 
   const head = renderToStaticMarkup(
@@ -247,7 +239,7 @@ async function renderFile(
   );
   const html =
     `<!doctype html><html lang="en">${head}<body>${markup}` +
-    `<script type="application/json" id="transcript-assets">${JSON.stringify(assets)}</script>` +
+    `<script type="application/json" id="transcript-assets">${JSON.stringify(files.assets)}</script>` +
     `<script>${TRANSCRIPT_SCRIPT}</script></body></html>`;
   const fileName = `transcript-${name.replace(/[^\w-]+/g, '-').slice(0, 60)}-${ticket.number}.html`;
   return { html, fileName };
@@ -277,6 +269,7 @@ function siteCss(): Promise<string> {
 class FileInliner {
   private used = 0;
   private readonly done = new Map<string, string>();
+  readonly assets: string[] = [];
   skipped = 0;
 
   constructor(private readonly budget: number) {}
@@ -294,7 +287,9 @@ class FileInliner {
       const info = await stat(file).catch(() => null);
       if (info?.isFile() && this.used + info.size <= this.budget) {
         this.used += info.size;
-        result = `data:${type};base64,${(await readFile(file)).toString('base64')}`;
+        // Repeated in the markup, so only its number goes there
+        result = `data:asset,${this.assets.length}`;
+        this.assets.push(`data:${type};base64,${(await readFile(file)).toString('base64')}`);
       } else if (info) {
         this.skipped++;
       }

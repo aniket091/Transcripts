@@ -3,6 +3,7 @@ import { avatarUrl } from '@/lib/discord';
 import { LogOut } from 'lucide-react';
 import { UserMenu } from './UserMenu';
 
+
 export function UserPanel({ session }: { session: Session }) {
   return (
     <div className="user-panel">

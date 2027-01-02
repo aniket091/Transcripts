@@ -2,6 +2,7 @@ import { Prisma } from '@/generated/prisma/client';
 import { ApiError } from './bots';
 import { db } from './db';
 
+
 export async function ownTicket(bot: string, ticketId: string) {
   const ticket = await db().guildTicket.findUnique({ where: { id: ticketId }, select: { bot: true } });
   if (!ticket) throw new ApiError('No such ticket. Send it first.', 404);

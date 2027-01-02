@@ -1,5 +1,6 @@
 'use client';
 
+import { formatSize, isAudio, isExpired, isImage, isSpoiler, isText, isVideo, onlineOnly, type MediaItem } from './media';
 import { useTicket } from '@/components/ticket/TicketContext';
 import type { AttachmentDTO } from '@/lib/types';
 import { Download, File } from 'lucide-react';
@@ -7,17 +8,7 @@ import { VoiceMessage } from './VoiceMessage';
 import { SpoilerMedia } from './SpoilerMedia';
 import { MediaMosaic } from './MediaMosaic';
 import { TextFile } from './TextFile';
-import {
-  formatSize,
-  isAudio,
-  isExpired,
-  isImage,
-  isSpoiler,
-  isText,
-  isVideo,
-  onlineOnly,
-  type MediaItem,
-} from './media';
+
 
 export function Attachments({ attachments, voice = false }: { attachments: AttachmentDTO[]; voice?: boolean }) {
   const { offline } = useTicket();

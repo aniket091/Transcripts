@@ -1,5 +1,6 @@
 import path from 'node:path';
 
+
 type StoredFolder = 'avatars' | 'uploads';
 
 interface StoredFile {

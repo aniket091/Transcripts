@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 
+
 export function SpoilerMedia({
   spoiler,
   className,

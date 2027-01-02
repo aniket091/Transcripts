@@ -2,7 +2,8 @@
 
 import { useEffect, type RefObject } from 'react';
 
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const FOCUSABLE = ':is(a[href], button:not([disabled]), input:not([disabled]), [tabindex]):not([tabindex="-1"])';
 
 export function useDialogFocus(ref: RefObject<HTMLElement | null>, trap = false) {
   useEffect(() => {

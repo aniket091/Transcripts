@@ -1,5 +1,6 @@
 'use client';
 
+import { joinSearch, knownFilters, noFilters, splitSearch, DAY_KEYS, SEARCH_WORDS, type DayKey, type SearchKey } from '@/lib/search';
 import { MultiSelect, type Choice } from '@/components/ui/MultiSelect';
 import { useDialogFocus } from '@/components/ui/useDialogFocus';
 import { useDismiss } from '@/components/ui/useDismiss';
@@ -11,16 +12,7 @@ import { useTicket } from './TicketContext';
 import { createPortal } from 'react-dom';
 import { useRef, useState } from 'react';
 import { dayText } from '@/lib/days';
-import {
-  joinSearch,
-  knownFilters,
-  noFilters,
-  splitSearch,
-  DAY_KEYS,
-  SEARCH_WORDS,
-  type DayKey,
-  type SearchKey,
-} from '@/lib/search';
+
 
 interface DateRow {
   id: number;

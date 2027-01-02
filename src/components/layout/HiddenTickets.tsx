@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import { HIDDEN_COOKIE, type HiddenStatus } from '@/lib/grouping';
 
+
 const YEAR_SECONDS = 365 * 24 * 60 * 60;
 
 const HiddenTickets = createContext<{ hidden: HiddenStatus[]; toggle: (status: HiddenStatus) => void } | null>(null);

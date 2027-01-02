@@ -12,6 +12,7 @@ import { guildsFor } from '@/lib/access';
 import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
 
+
 export const dynamic = 'force-dynamic';
 
 export default async function GuildLayout({

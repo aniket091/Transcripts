@@ -1,5 +1,6 @@
 import { HashIcon } from '@/components/ui/icons';
 
+
 export default function LoadingTicket() {
   return (
     <section className="ticket" aria-busy="true" aria-label="Loading the ticket">

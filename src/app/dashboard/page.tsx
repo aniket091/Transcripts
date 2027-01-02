@@ -4,6 +4,7 @@ import { getSession } from '@/lib/session';
 import { redirect } from 'next/navigation';
 import { guildsFor } from '@/lib/access';
 
+
 export const dynamic = 'force-dynamic';
 
 const LOGIN = '/auth/login?returnTo=/dashboard';

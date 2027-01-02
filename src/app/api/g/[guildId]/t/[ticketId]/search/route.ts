@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server';
 import { readSearch } from '@/lib/search';
 import { apiTicket } from '@/lib/guard';
 
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ guildId: string; ticketId: string }> },

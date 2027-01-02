@@ -4,6 +4,7 @@ import { useSelectedLayoutSegment } from 'next/navigation';
 import { ChartColumn, House } from 'lucide-react';
 import Link from 'next/link';
 
+
 export function SidebarNav({ guildId, staff }: { guildId: string; staff: boolean }) {
   const segment = useSelectedLayoutSegment();
   return (

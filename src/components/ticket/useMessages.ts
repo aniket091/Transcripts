@@ -3,6 +3,7 @@
 import type { MessageDTO } from '@/lib/types';
 import { useEffect, useState } from 'react';
 
+
 export function useMessages(url: string): MessageDTO[] | 'failed' | null {
   const [messages, setMessages] = useState<MessageDTO[] | 'failed' | null>(null);
   useEffect(() => {

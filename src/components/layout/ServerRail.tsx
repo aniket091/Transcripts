@@ -2,6 +2,7 @@ import type { GuildDTO } from '@/lib/types';
 import { ServerIcon } from './ServerIcon';
 import Link from 'next/link';
 
+
 export function ServerRail({ guilds, activeId }: { guilds: GuildDTO[]; activeId: string }) {
   return (
     <nav className="rail" aria-label="Servers">

@@ -2,6 +2,7 @@ import { canView, isAdminOf, isParticipant, isStaff, seesAnswers } from '../src/
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
+
 const STAFF = '200000000000000001';
 const OTHER_ROLE = '200000000000000009';
 const CREATOR = '300000000000000001';

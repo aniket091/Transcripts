@@ -4,6 +4,7 @@ import { exchangeCode, fetchUser } from '@/lib/discord';
 import { safeEqual } from '@/lib/seal';
 import { env } from '@/lib/env';
 
+
 const MAX_SESSION_SECONDS = 7 * 86_400;
 
 export async function GET(request: NextRequest) {
